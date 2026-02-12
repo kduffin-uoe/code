@@ -1,7 +1,7 @@
 RMU Survey Analysis for Manuscript
 Kathleen Duffin
 2025-12-04
-knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE, results = FALSE, fig.show = "hide")
+knitr::opts_chunk$set(echo = TRUE, message=FALSE, warning=FALSE, results = FALSE)
 
 library(tidyverse)
 ## ── Attaching core tidyverse packages ──────────────────────── tidyverse 2.0.0 ──
@@ -16,10 +16,11 @@ library(tidyverse)
 ## ℹ Use the conflicted package (<http://conflicted.r-lib.org/>) to force all conflicts to become errors
 library(finalfit)
 library(broom)
-library(RColorBrewer)
 library(ggplot2)
 library(colorspace)
-
+library(viridis)
+## Warning: package 'viridis' was built under R version 4.4.3
+## Loading required package: viridisLite
 setwd("C:/Users/Kathleen Duffin/OneDrive - University of Edinburgh/Desktop/R Folders/RMU_survey")
 Results <- read_csv("Results.csv")
 ## Rows: 32 Columns: 36
@@ -43,8 +44,7 @@ Results_region <- read_csv("Results_region.csv")
 ## ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 View(Results_region)
 colour <- sequential_hcl(5, palette = "Viridis")
-colour2 <- RColorBrewer::brewer.pal(5, "Dark2")[3:7]
-colour3 <- RColorBrewer::brewer.pal(5, "Dark2")[1:5]
+colour4 = viridis(7)
 ##Change characters to factors or numeric
 
 Results$Referrals_received <- as.factor(Results$Referrals_received)
@@ -95,47 +95,6 @@ Results_region$Location_offered <-factor(Results_region$Location_offered, levels
 ##Summarise results
 
 Results %>% summary()
-##Create bar plot of referrals received for patients with cancer
-
-Referrals_cancer_plot = Results %>% 
-  drop_na(FP_Treatment_ref) %>% 
-  ggplot(aes(x=FP_Treatment_ref, y=Number_centres, fill=FP_Treatment_ref))+
-  geom_col(colour = "black")+
-  ylab("Number of centres") +
-  xlab("Referrals received") +
-  theme_bw() +
-  ylim(0,14)+
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage"))+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 12, colour = "black"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(axis.title.y = element_text(size = 14))+
-  theme(axis.title.x = element_text(size = 14))+
-  theme(legend.position = "none")+
-  scale_fill_manual(values = colour2)
-
-
-Referrals_cancer_plot
-ggsave(paste("Referrals","cancer.tiff", sep = "_" ), plot = print(Referrals_cancer_plot), units = "in", width = 3, height = 7, dpi = 300)
-##Create bar plot of referrals received for patients with non-cancer diagnoses
-
-Referrals_non_cancer_plot = Results %>% 
-  drop_na(FP_Treatment_ref) %>% 
-  ggplot(aes(x=FP_Treatment_ref, y=Number_centres_non_cancer, fill=FP_Treatment_ref))+
-  geom_col(colour = "black")+
-  ylab("Number of centres") +
-  xlab("Referrals received") +
-  theme_bw() +
-  ylim(0,14)+
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage"))+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 12, colour = "black"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(axis.title.y = element_text(size = 14))+
-  theme(axis.title.x = element_text(size = 14))+
-  theme(legend.position = "none")+
-  scale_fill_manual(values = colour2)
-
-Referrals_non_cancer_plot
-ggsave(paste("Referrals","non-cancer.tiff", sep = "_" ), plot = print(Referrals_non_cancer_plot), units = "in", width = 3, height = 7, dpi = 300)
 ##Referrals - combine and split by cancer and non-cancer diagnoses 
 
 Combined_referrals_plot = Results %>% 
@@ -151,200 +110,253 @@ Combined_referrals_plot = Results %>%
         axis.title = element_text(colour = "black", size = 14),
         legend.title = element_text(size=12),
         legend.text = element_text(size=10))+
-  scale_fill_manual(values = colour2,
+  scale_fill_manual(values = colour,
                     name="Fertility preservation techniques")
 
-
 Combined_referrals_plot
+
+
 ggsave(paste("Combined", "referrals.tiff", sep = "_" ), plot = print(Combined_referrals_plot), units = "in", width = 7, height = 5, dpi = 600)
-##Plot above with percentages in the y axis
 
-Combined_referrals_plot_percentage = Results %>% 
-  drop_na(FP_Treatment_ref_all) %>% 
-  ggplot(aes(x = FP_Treatment_ref_all, y = Number_centres_all, fill = FP_Treatment_ref_all)) +
-  geom_col(stat = "identity") +
-  facet_wrap(~Diagnosis_category) +
-  ylab("Number of centres receiving referrals") +
-  xlab("") +
-  scale_y_continuous(limits = c(0, 14),breaks = 1:14,labels = function(x) {paste0(x, " (", round(100 * x / 14, 1), "%)")}) +
-  theme_bw() +
-  theme(axis.text.x = element_blank(),
-    axis.text.y = element_text(size = 10, colour = "black"),
-    axis.title = element_text(colour = "black", size = 14),
-    legend.title = element_text(size = 12),
-    legend.text = element_text(size = 10)) +
-  scale_fill_manual(    values = colour2,
-    name = "Fertility preservation techniques"  )
 
-Combined_referrals_plot_percentage
-ggsave(paste("Combined", "referrals", "percentage.tiff", sep = "_" ), plot = print(Combined_referrals_plot_percentage), units = "in", width = 7, height = 5, dpi = 600)
 Results %>% count(In_house)
 Results %>% count(Satellite)
 ##Plot number of centres offering treatments in house and/or satellite
 
-Location_plot_switch = Results %>% 
+Location_plot_switch <- Results %>% 
   drop_na(FP_Treatment) %>% 
-  ggplot(aes(x = FP_Treatment, y = Number_patients, fill = Location)) +
-  geom_col(colour = "black", position = position_stack(reverse = TRUE)) +
-  ylab("Number of centres") +
-  xlab("") +
+  ggplot(aes(
+    x = FP_Treatment,
+    y = Number_patients,
+    fill = Location )) +
+  
+  geom_col(
+    colour = "black",
+    position = position_stack(reverse = TRUE)) +
+  
+  labs(
+    y = "Number of centres",
+    x = "",
+    fill = "Location"
+  ) +
+  
+  scale_x_discrete(
+    labels = c(
+      "Oocyte storage",
+      "Ovarian tissue\nstorage",
+      "Sperm storage",
+      "Testicular tissue\nstorage"
+    )
+  ) +
+  
+  scale_fill_manual(
+    values = colour,
+    breaks = levels(Results$Location)
+  ) +
+  
   theme_bw() +
-  scale_x_discrete(labels = c("Oocyte storage", 
-    "Ovarian tissue\nstorage", 
-    "Sperm storage", 
-    "Testicular tissue\nstorage")) +
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 14, colour = "black", face = "bold"),
+  theme(
+    axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 14, colour = "black"),
     axis.text.y = element_text(size = 14, colour = "black"),
-    axis.title.y = element_text(size = 14),
     legend.title = element_text(size = 16, face = "bold"),
-    legend.text = element_text(size = 16)) +
-  scale_fill_manual(values = colour2, breaks = levels(Results$Location), name = "Location")
+    legend.text = element_text(size = 14)
+  )
 
 Location_plot_switch
-ggsave(paste("Treatments","offered", "switch.tiff", sep = "_" ), plot = print(Location_plot_switch), units = "in", width = 7, height = 5, dpi = 600)
-##Create plots of centres offering in house/satellite, split by geographical region (total number)
 
-Location_region_plot = Results_region %>% 
+
+ggsave(
+  "Treatments_offered_switch.tiff",
+  plot = Location_plot_switch,
+  units = "in",
+  width = 7,
+  height = 9,
+  dpi = 600
+)
+## Create plots of centres offering in house/satellite, split by geographical region (total number)
+
+Results_region$Location_offered <- factor(
+  Results_region$Location_offered,
+  levels = c("Not available", "Satellite", "In-house")
+)
+
+Location_region_plot <- Results_region %>% 
   drop_na(Technique_offered_region) %>% 
-  ggplot(aes(x=Technique_offered_region, y=Number_centres_offer, fill=Location_offered))+
-  geom_col(colour = "black", position = position_stack(reverse = TRUE)) +
-  ylab("Number of centres") +
-  xlab("") +
+  ggplot(aes(
+    x = Technique_offered_region,
+    y = Number_centres_offer,
+    fill = Location_offered
+  )) +
+  
+  geom_col(
+    colour = "black") +
+  
+  labs(
+    y = "Number of centres",
+    x = "",
+    fill = "Location"
+  ) +
+  
+  scale_x_discrete(
+    labels = c(
+      "Oocyte storage",
+      "Ovarian tissue\nstorage",
+      "Sperm storage",
+      "Testicular tissue\nstorage"
+    )
+  ) +
+  
+  scale_fill_manual(
+    breaks = c("In-house", "Satellite", "Not available"),
+    labels = c("In-house", "Satellite", "Not available"),
+    values = c("#440154", "#3b528b", "white")
+  ) +
+  
+  facet_wrap(~Region_techniques) +
+  
   theme_bw() +
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage"))+
-  scale_fill_discrete(breaks = c("In-house", "Satellite", "Not available"), labels = c("In-house", "Satellite", "Not available"), type = c("#7570B3", "#E7298A", "white"), name = "Location")+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 12, colour = "black", face = "bold"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(legend.title = element_text(size=14))+
-  theme(legend.text = element_text(size = 14))+
-  facet_wrap(~Region_techniques)
-
+  theme(
+    axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black"),
+    axis.text.y = element_text(size = 12, colour = "black"),
+    legend.title = element_text(size = 14, face = "bold"),
+    legend.text = element_text(size = 12)
+  )
 
 Location_region_plot
-ggsave(paste("Treatments","offered", "region.tiff", sep = "_" ), plot = print(Location_region_plot), units = "in", width = 7, height = 5, dpi = 500)
-##above data plotted as percentages of whole
 
-Location_region_plot_percentage = Results_region %>% 
-  drop_na(Technique_offered_region) %>% 
-  ggplot(aes(x = Technique_offered_region, y = Percentage_centres_offering, fill = Location_offered)) +
-  geom_col(colour = "black", position = position_stack(reverse = TRUE)) +
-  ylab("Percentage of centres") +
-  xlab("") +
-  theme_bw() +
-  scale_x_discrete(labels = c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage")) +
-  scale_fill_discrete(breaks = c("In-house", "Satellite", "Not available"), labels = c("In-house", "Satellite", "Not available"), type = c("#7570B3", "#E7298A", "white"), name = "Location")+  
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black", face = "bold"),
-    axis.text.y = element_text(size = 14, colour = "black"),
-    legend.title = element_text(size = 14),
-    legend.text = element_text(size = 16)) + facet_wrap(~Region_techniques)
 
-Location_region_plot_percentage
-ggsave(paste("Treatments","offered", "region", "percentage.tiff", sep = "_" ), plot = print(Location_region_plot_percentage), units = "in", width = 7, height = 10, dpi = 600)
-##Create plot for overall availability of treatments (in house or satellite) by region (percentage of whole)
+ggsave(
+  "Treatments_offered_region.tiff",
+  plot = Location_region_plot,
+  units = "in",
+  width = 7,
+  height = 5,
+  dpi = 500
+)
+## Plot funding sources for different treatments, split by region
 
-Location_region_percentage_plot = Results_region %>% 
-  drop_na(Technique_offered_region) %>% 
-  ggplot(aes(x=Technique_offered_region, y=Percentage_available, fill=factor(Availability, levels=c("Not available", "Available"))))+
-  geom_col(colour = "black")+
-  ylab("Percentage of centres") +
-  xlab("") +
-  theme_bw() +
-    theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black", face = "bold"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(legend.title=element_blank())+
-  theme(legend.text = element_text(size = 16))+
-  scale_fill_manual(values = c("#FFFFFF", "66OO99"))+
-  theme(plot.title = element_text(hjust = 0.5))+
-  facet_wrap(~Region_techniques)
+Results_region$Funding_source <- factor(
+  Results_region$Funding_source,
+  levels = c(
+    "CCG/LCG/NHS/Health board",
+    "Publicly funded case by case",
+    "Private funding",
+    "Charity funding",
+    "Don't know"))
 
-Location_region_percentage_plot
-ggsave(paste("Treatments","offered", "percentage", "region.tiff", sep = "_" ), plot = print(Location_region_percentage_plot), units = "in", width = 7, height = 5, dpi = 600)
-##Plot funding sources for different treatments
-
-Funding_plot = Results %>% 
-  drop_na(Treatment) %>% 
-  ggplot(aes(x=Treatment, y=Number, fill=Funding))+
-  geom_col(colour = "black")+
-  ylab("Number of RMUs") +
-  xlab("Fertility preservation treatments") +
-  theme_bw() +
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage"))+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 14, colour = "black", face = "bold"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(legend.title = element_text(size=16, face="bold"))+
-  theme(legend.text = element_text(size = 12))+
-  scale_fill_brewer(palette="Dark2")
-
-Funding_plot
-ggsave(paste("Funding","sources.tiff", sep = "_" ), plot = print(Funding_plot), units = "in", width = 7, height = 5, dpi = 500)
-##Plot funding sources for different treatments, split by region
-
-Results_region$Funding_source <- factor(Results_region$Funding_source, levels = c("CCG/LCG/NHS/Health board", "Publicly funded case by case", "Private funding", "Charity funding", "Don't know"))
-
-Funding_region_plot = Results_region %>% 
+Funding_region_plot <- Results_region %>% 
   drop_na(FP_treatment_funding) %>% 
-  ggplot(aes(x=FP_treatment_funding, y=Number_centres, fill=Funding_source))+
-  geom_col(colour = "black")+
-  geom_col(position = position_stack(reverse = TRUE)) +
-  ylab("Number of RMUs") +
-  xlab("") +
+  ggplot(aes(
+    x = FP_treatment_funding,
+    y = Number_centres,
+    fill = Funding_source
+  )) +
+  
+  geom_col(
+    colour = "black",
+    position = position_stack(reverse = TRUE)
+  ) +
+  
+  labs(
+    y = "Number of centres",
+    x = "",
+    fill = "Funding source"
+  ) +
+  
+  scale_x_discrete(
+    labels = c(
+      "Oocyte storage",
+      "Ovarian tissue\nstorage",
+      "Sperm storage",
+      "Testicular tissue\nstorage"
+    )
+  ) +
+  
+  scale_fill_manual(values = colour4) +
+  
+  facet_wrap(~Region_funding) +
+  
   theme_bw() +
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black"),
-        axis.text.y = element_text(size = 12, colour = "black"),
-        legend.title = element_text(size=14, face="bold"),
-        legend.text = element_text(size = 12))+
-  scale_fill_brewer(palette="Dark2")+
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage", "Sperm storage", "Testicular tissue\nstorage"))+
-  scale_fill_brewer(palette="Dark2")+ 
-  facet_wrap(~Region_funding)
+  theme(
+    axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black"),
+    axis.text.y = element_text(size = 12, colour = "black"),
+    legend.title = element_text(size = 14, face = "bold"),
+    legend.text = element_text(size = 12)
+  )
 
 Funding_region_plot
-ggsave(paste("Funding","sources", "region.tiff", sep = "_" ), plot = print(Funding_region_plot), units = "in", width = 7, height = 5, dpi = 500)
-##Storage duration by treatment, stacked bar chart, aggregate data
 
-Duration_storage_plot = Results %>% 
-  drop_na(FP_Treatment_Storage) %>% 
-  ggplot(aes(x=FP_Treatment_Storage, y=Number_centres_storage, fill=Duration_Storage))+
-  geom_col(colour = "black")+
-  ylab("Number of RMUs") +
-  xlab("Fertility preservation treatments") +
-  theme_bw() +
-  scale_x_discrete(labels=c("Sperm storage", "Testicular tissue\nstorage", "Oocyte storage", "Ovarian tissue\nstorage"))+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 14, colour = "black", face = "bold"))+
-  theme(axis.text.y = element_text(size = 14, colour = "black"))+
-  theme(legend.title = element_text(size=16, face="bold"))+
-  theme(legend.text = element_text(size = 12))+
-  scale_fill_brewer(palette="Dark2")
 
-Duration_storage_plot
-ggsave(paste("Duration","storage.tiff", sep = "_" ), plot = print(Duration_storage_plot), units = "in", width = 7, height = 5, dpi = 500)
-##Plot storage for different treatments, split by region
+ggsave(
+  "Funding_sources_region.tiff",
+  plot = Funding_region_plot,
+  units = "in",
+  width = 7,
+  height = 5,
+  dpi = 600
+)
+## Plot storage for different treatments, split by region
 
-Storage_region_plot = Results_region %>% 
+Storage_region_plot <- Results_region %>% 
   drop_na(FP_treatment_storage) %>% 
-  ggplot(aes(x=FP_treatment_storage, y=Number_centres_storage, fill=Duration_storage))+
-  geom_col(colour = "black")+
-  geom_col(position = position_stack(reverse = TRUE)) +
-  ylab("Number of RMUs") +
-  xlab("Fertility preservation treatments") +
+  ggplot(aes(
+    x = FP_treatment_storage,
+    y = Number_centres_storage,
+    fill = Duration_storage )) +
+  
+  geom_col(
+    colour = "black",
+    position = position_stack(reverse = TRUE)
+  ) +
+  
+  labs(
+    x = "Fertility preservation treatments",
+    y = "Number of centres",
+    fill = "Storage duration"
+  ) +
+  
+  scale_x_discrete(
+    labels = c(
+      "Oocyte storage",
+      "Ovarian tissue\nstorage",
+      "Sperm storage",
+      "Testicular tissue\nstorage"
+    )
+  ) +
+  
+  scale_fill_manual(
+    breaks = c("<5 years", "6-10 years", "55 years", "Indefinite", "Don't know/not applicable"),
+    labels = c("≤5 years", "6-10 years", "55 years", "Indefinite", "Don't know/not applicable"),
+    values = c("#440154", "#1fa187", "#365c8d", "#fde725", "#4ac16d")
+  ) +
+  
+  facet_wrap(~Region_storage) +
+  
   theme_bw() +
-  scale_x_discrete(labels=c("Oocyte storage", "Ovarian tissue\nstorage","Sperm storage", "Testicular tissue\nstorage"))+
-  scale_fill_discrete(breaks = c("<5 years", "6-10 years", "55 years", "Indefinite", "Don't know/not applicable"), labels = c("≤5 years", "6-10 years", "55 years", "Indefinite", "Don't know/not applicable"), type = c("midnightblue", "mediumorchid4", "mediumturquoise", "mediumvioletred", "orange"))+
-  theme(axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black"))+
-  theme(axis.text.y = element_text(size = 12, colour = "black"))+
-  theme(legend.title = element_text(size=14, face="bold"))+
-  theme(legend.text = element_text(size = 12))+
-  facet_wrap(~Region_storage)
+ theme(
+    axis.text.x = element_text(angle = 45, vjust = 0.9, hjust = 0.85, size = 10, colour = "black"),
+    axis.text.y = element_text(size = 12, colour = "black"),
+    legend.title = element_text(size = 14, face = "bold"),
+    legend.text = element_text(size = 12)
+  )
 
 Storage_region_plot
-ggsave(paste("Storage","duration", "region.tiff", sep = "_" ), plot = print(Storage_region_plot), units = "in", width = 7, height = 5, dpi = 500)
+
+
+ggsave(
+  "Storage_duration_region.tiff",
+  plot = Storage_region_plot,
+  units = "in",
+  width = 7,
+  height = 5,
+  dpi = 500
+)
 library(report)
 version$version.string
 
 citation("tidyverse")
 citation("finalfit")
 citation("broom")
-citation("RColorBrewer")
 citation("ggplot2")
 citation("colorspace")
-
+citation("viridis")
